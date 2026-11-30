@@ -3,7 +3,6 @@ import { Drink, FormData, CalculationResult, DrinkCalculation, ProductPrice } fr
 import {
   LITERS_PER_PERSON,
   BARREL_CAPACITY,
-  DRINK_OPTIONS,
   DRINK_ICONS,
   MIN_ATTENDEES,
   MAX_ATTENDEES_FOR_CALC,
@@ -45,7 +44,6 @@ const Calculator: React.FC = () => {
   });
   const [attendeesInput, setAttendeesInput] = useState<string>(MIN_ATTENDEES.toString());
   const [attendeesError, setAttendeesError] = useState<string | null>(null);
-  const [showWarning, setShowWarning] = useState<boolean>(false);
   const [prices, setPrices] = useState<Record<string, ProductPrice> | null>(null);
   const [isLoadingPrices, setIsLoadingPrices] = useState<boolean>(true);
   const [isCopied, setIsCopied] = useState(false);
@@ -93,7 +91,6 @@ const Calculator: React.FC = () => {
     const { attendees, drinks } = formData;
 
     if (!attendees || attendees < MIN_ATTENDEES || drinks.length === 0) {
-      setShowWarning(false);
       return 0;
     }
 
@@ -105,11 +102,9 @@ const Calculator: React.FC = () => {
 
     const minRequiredBarrels = drinks.length;
     if (calculatedBarrels > 0 && calculatedBarrels < minRequiredBarrels) {
-      setShowWarning(true);
       return minRequiredBarrels;
     }
 
-    setShowWarning(false);
     return calculatedBarrels;
   }, [formData]);
 
@@ -181,50 +176,6 @@ const Calculator: React.FC = () => {
       setFormData((prev) => ({ ...prev, attendees: MIN_ATTENDEES }));
       setAttendeesError(null);
     }
-  };
-
-  const handleDrinkChange = (drink: Drink) => {
-    setFormData((prev) => {
-      const newDrinks = prev.drinks.includes(drink)
-        ? prev.drinks.filter((d) => d !== drink)
-        : [...prev.drinks, drink];
-      if (newDrinks.length === 0) {
-        return { ...prev, drinks: prev.drinks };
-      }
-      return { ...prev, drinks: newDrinks.sort() };
-    });
-  };
-
-  const handleBarrelChange = (changedDrink: Drink, newBarrelValue: number) => {
-    const newDistribution: Record<Drink, number> = { ...barrelDistribution };
-    const cappedValue = Math.max(0, Math.min(newBarrelValue, totalBarrels));
-    newDistribution[changedDrink] = cappedValue;
-
-    const remainingBarrels = totalBarrels - cappedValue;
-    const otherDrinks = formData.drinks.filter((d) => d !== changedDrink);
-
-    if (otherDrinks.length > 0) {
-      const barrelsPerOtherDrink = Math.floor(remainingBarrels / otherDrinks.length);
-      const remainder = remainingBarrels % otherDrinks.length;
-
-      otherDrinks.forEach((drink, index) => {
-        newDistribution[drink] = barrelsPerOtherDrink + (index < remainder ? 1 : 0);
-      });
-    } else if (cappedValue < totalBarrels) {
-      newDistribution[changedDrink] = totalBarrels;
-    }
-
-    const currentSum = Object.values(newDistribution).reduce((a, b) => a + b, 0);
-    if (currentSum !== totalBarrels && formData.drinks.length > 0) {
-      const diff = totalBarrels - currentSum;
-      const firstDrink =
-        formData.drinks.find((d) => newDistribution[d] !== undefined) || formData.drinks[0];
-      if (firstDrink) {
-        newDistribution[firstDrink] += diff;
-      }
-    }
-
-    setBarrelDistribution(newDistribution);
   };
 
   const calculationResult: CalculationResult | null = useMemo(() => {
@@ -383,158 +334,85 @@ const Calculator: React.FC = () => {
     : ['barrelOnly', 'kit'];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] h-full">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] w-full min-w-0 lg:h-full">
       {/* Left Config Panel */}
-      <section className="p-6 sm:p-10 lg:p-[4vw] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink)] lg:overflow-y-auto">
-        <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-4">
+      <section className="min-w-0 [container-type:inline-size] px-4 py-4 sm:p-8 lg:p-[4vw] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink)] lg:overflow-y-auto">
+        <span className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-1.5 sm:mb-3">
           ¡Te ayudamos con tu evento!
         </span>
-        <h1 className="font-syne font-extrabold text-[63px] leading-[0.9] tracking-[-0.05em] uppercase mb-6">
+        <h1 className="font-syne font-extrabold w-full max-w-full text-[clamp(1.65rem,7.8vw,2.75rem)] lg:text-[clamp(2.5rem,4.2vw,3.9375rem)] leading-[0.95] tracking-[-0.04em] uppercase mb-2 sm:mb-4">
           Calculadora
           <br />
           de barriles
         </h1>
-        <p className="opacity-60 max-w-none mb-8 lg:mb-12 text-sm sm:text-base">
+        <p className="opacity-60 max-w-none mb-3 sm:mb-6 lg:mb-10 text-xs sm:text-sm lg:text-base">
           Definí la cantidad de personas y te armamos un estimado aproximado
         </p>
 
         <form onSubmit={(e) => e.preventDefault()}>
           {/* 01. Cantidad de personas */}
-          <div className="pt-8 border-t border-[var(--ink-faint)]">
-            <label
-              htmlFor="attendees-input"
-              className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-3"
-            >
-              01. Cantidad de personas
-            </label>
-            <input
-              type="number"
-              id="attendees-input"
-              value={attendeesInput}
-              onChange={handleAttendeesChange}
-              onBlur={handleAttendeesBlur}
-              onFocus={(e) => e.target.select()}
-              className={`font-syne font-extrabold text-5xl sm:text-6xl bg-transparent border-none w-full outline-none p-0 ${
-                attendeesError ? 'text-red-600' : 'text-[var(--ink)]'
-              }`}
-              aria-invalid={!!attendeesError}
-              aria-describedby="attendees-error"
-              min={MIN_ATTENDEES}
-            />
+          <div className="pt-3 sm:pt-6 lg:pt-8 border-t border-[var(--ink-faint)]">
+            <div className="flex items-center justify-between gap-4 lg:block">
+              <label
+                htmlFor="attendees-input"
+                className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block lg:mb-3"
+              >
+                01. Cantidad de personas
+              </label>
+              <input
+                type="number"
+                id="attendees-input"
+                value={attendeesInput}
+                onChange={handleAttendeesChange}
+                onBlur={handleAttendeesBlur}
+                onFocus={(e) => e.target.select()}
+                className={`font-syne font-extrabold text-4xl sm:text-5xl lg:text-6xl bg-transparent border-none w-24 text-right lg:w-full lg:text-left outline-none p-0 ${
+                  attendeesError ? 'text-red-600' : 'text-[var(--ink)]'
+                }`}
+                aria-invalid={!!attendeesError}
+                aria-describedby="attendees-error"
+                min={MIN_ATTENDEES}
+              />
+            </div>
             <input
               type="range"
               min={MIN_ATTENDEES}
               max={MAX_ATTENDEES_FOR_CALC}
               step="5"
-              value={Math.min(MAX_ATTENDEES_FOR_CALC, Math.max(MIN_ATTENDEES, formData.attendees || MIN_ATTENDEES))}
+              value={Math.min(
+                MAX_ATTENDEES_FOR_CALC,
+                Math.max(MIN_ATTENDEES, formData.attendees || MIN_ATTENDEES)
+              )}
               onChange={handleSliderChange}
               aria-label="Cantidad de personas"
-              className="w-full mt-4 accent-[#00D4FF] cursor-pointer"
+              className="w-full mt-2 sm:mt-4 accent-[#00D4FF] cursor-pointer"
             />
-            <div className="flex justify-between font-mono-space text-[11px] opacity-50 mt-2">
+            <div className="flex justify-between font-mono-space text-[10px] sm:text-[11px] opacity-50 mt-1 sm:mt-2">
               <span>{MIN_ATTENDEES}</span>
               <span>{MAX_ATTENDEES_FOR_CALC}</span>
             </div>
             {attendeesError && (
               <p
                 id="attendees-error"
-                className="font-mono-space text-xs text-red-600 mt-2"
+                className="font-mono-space text-xs text-red-600 mt-1.5"
                 role="alert"
               >
                 {attendeesError}
               </p>
             )}
           </div>
-
-          {/* 02. Tipo de bebida */}
-          <div className="mt-10 pt-8 border-t border-[var(--ink-faint)]">
-            <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-4">
-              02. Tipo de bebida
-            </span>
-            <div className="space-y-3">
-              {DRINK_OPTIONS.map((drink) => {
-                const isSelected = formData.drinks.includes(drink);
-                return (
-                  <button
-                    key={drink}
-                    type="button"
-                    onClick={() => handleDrinkChange(drink)}
-                    className={`w-full border-2 border-[var(--ink)] p-4 font-mono-space font-bold uppercase flex items-center justify-between transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[var(--ink)] text-[var(--bg)]'
-                        : 'bg-transparent text-[var(--ink)] hover:bg-[var(--ink)]/5'
-                    }`}
-                  >
-                    <span>
-                      {DRINK_ICONS[drink]} {drink}
-                    </span>
-                    <span>{isSelected ? '✓' : '+'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Barrel distribution if multiple drinks are ever enabled */}
-          {formData.drinks.length > 1 && totalBarrels > 0 && !isEventTooLarge && (
-            <div className="mt-10 pt-8 border-t border-[var(--ink-faint)] space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60">
-                  Distribución de barriles
-                </span>
-                <button
-                  type="button"
-                  onClick={() => distributeBarrelsEqually(formData.drinks, totalBarrels)}
-                  className="font-mono-space text-[11px] uppercase border border-[var(--ink)] px-3 py-1 hover:bg-[var(--ink)] hover:text-[var(--bg)] transition-colors"
-                >
-                  Repartir parejo
-                </button>
-              </div>
-              {showWarning && (
-                <div className="border border-yellow-600 bg-yellow-100 text-yellow-900 text-xs p-3 font-mono-space">
-                  ⚠️ Atención: Con esta cantidad de asistentes, un barril por bebida es demasiado.
-                </div>
-              )}
-              <div className="space-y-4">
-                {formData.drinks
-                  .filter((drink) => (barrelDistribution[drink] || 0) > 0)
-                  .map((drink) => (
-                    <div key={drink} className="space-y-1">
-                      <div className="flex justify-between font-mono-space text-xs">
-                        <span>
-                          {DRINK_ICONS[drink]} {drink}
-                        </span>
-                        <span className="font-bold">
-                          {barrelDistribution[drink] || 0}{' '}
-                          {(barrelDistribution[drink] || 0) === 1 ? 'barril' : 'barriles'}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max={totalBarrels}
-                        step="1"
-                        value={barrelDistribution[drink] || 0}
-                        onChange={(e) => handleBarrelChange(drink, parseInt(e.target.value, 10))}
-                        className="w-full accent-[#00D4FF] cursor-pointer"
-                      />
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
         </form>
       </section>
 
       {/* Right Results Panel */}
-      <section className="bg-[var(--ink)] text-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between gap-6 lg:overflow-y-auto">
+      <section className="min-w-0 bg-[var(--ink)] text-[var(--bg)] px-4 py-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4 lg:gap-6 lg:overflow-y-auto">
         {isEventTooLarge ? (
-          <div className="my-auto space-y-6">
+          <div className="my-auto space-y-5">
             <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] text-[var(--accent)] block">
               [ ESTIMACIÓN FINAL ]
             </span>
-            <div className="border border-[var(--accent)] bg-[var(--accent)]/10 p-6 space-y-4">
-              <p className="font-syne font-extrabold text-2xl uppercase text-[var(--accent)]">
+            <div className="border border-[var(--accent)] bg-[var(--accent)]/10 p-5 sm:p-6 space-y-3">
+              <p className="font-syne font-extrabold text-xl sm:text-2xl uppercase text-[var(--accent)]">
                 🚨 Tu evento es grande 🚀
               </p>
               <p className="text-sm text-[#F0F4F8]/80 leading-relaxed">
@@ -545,7 +423,7 @@ const Calculator: React.FC = () => {
               href="https://wa.me/5493425521278?text=Hola%20👋%2C%20quiero%20consultar%20por%20un%20evento%20grande."
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full py-4 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[var(--accent)] text-[var(--ink)] hover:opacity-90 transition-opacity"
+              className="block w-full py-3.5 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[var(--accent)] text-[var(--ink)] hover:opacity-90 transition-opacity"
             >
               Consultar por WhatsApp
             </a>
@@ -553,23 +431,23 @@ const Calculator: React.FC = () => {
         ) : (
           <>
             <div>
-              <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] text-[var(--accent)] block mb-4">
+              <span className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] text-[var(--accent)] block mb-2 lg:mb-4">
                 [ ESTIMACIÓN FINAL ]
               </span>
 
               {calculationResult ? (
                 <>
-                  <div className="border border-[#F0F4F8]/20 p-6 mb-4">
-                    <p className="font-syne font-extrabold text-7xl leading-none text-[var(--accent)]">
+                  <div className="border border-[#F0F4F8]/20 p-3.5 sm:p-5 lg:p-6 mb-2.5 lg:mb-4 flex items-baseline justify-between gap-3 lg:block">
+                    <p className="font-syne font-extrabold text-5xl sm:text-6xl lg:text-7xl leading-none text-[var(--accent)]">
                       {calculationResult.totalBarrels}
                     </p>
-                    <p className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 mt-2">
+                    <p className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] opacity-60 lg:mt-2">
                       {calculationResult.totalBarrels === 1 ? 'Barril' : 'Barriles'} de 10 L
                     </p>
                   </div>
 
                   {peopleRange && (
-                    <p className="text-sm text-[#F0F4F8]/70 mb-6 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#F0F4F8]/70 mb-3 lg:mb-6 leading-snug sm:leading-relaxed">
                       Con {calculationResult.totalBarrels}{' '}
                       {calculationResult.totalBarrels === 1 ? 'barril' : 'barriles'}, disfrutan entre{' '}
                       <strong className="text-[#F0F4F8]">{peopleRange.min}</strong> y{' '}
@@ -577,10 +455,10 @@ const Calculator: React.FC = () => {
                     </p>
                   )}
 
-                  <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-3">
+                  <span className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-2 lg:mb-3">
                     Selecciona tu kit:
                   </span>
-                  <div className="grid grid-cols-2 gap-3 mb-6">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-3 lg:mb-6">
                     {availableModes.map((mode, idx) => {
                       const config = calculationModeConfig[mode];
                       const isSelected = calculationMode === mode;
@@ -594,7 +472,7 @@ const Calculator: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setCalculationMode(mode)}
-                            className={`w-full h-full text-left border p-3.5 transition-colors cursor-pointer ${
+                            className={`w-full h-full text-left border p-2.5 sm:p-3.5 transition-colors cursor-pointer ${
                               isSelected
                                 ? 'border-[var(--accent)] bg-[var(--accent)]/10'
                                 : 'border-[#F0F4F8]/20 hover:border-[#F0F4F8]/50'
@@ -603,7 +481,7 @@ const Calculator: React.FC = () => {
                             <strong className="block text-xs font-semibold text-[#F0F4F8]">
                               {config.title}
                             </strong>
-                            <p className="text-[11px] text-[#F0F4F8]/60 mt-1">{config.text}</p>
+                            <p className="text-[11px] text-[#F0F4F8]/60 mt-0.5 sm:mt-1">{config.text}</p>
                           </button>
                           <div className="hidden sm:block absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 text-[11px] text-center text-[var(--ink)] bg-[var(--bg)] border border-[var(--ink)] shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10">
                             {config.tooltip}
@@ -613,19 +491,19 @@ const Calculator: React.FC = () => {
                     })}
                   </div>
 
-                  <div className="border-t border-[#F0F4F8]/10 pt-4 space-y-2">
-                    <div className="space-y-1 pb-2">
+                  <div className="border-t border-[#F0F4F8]/10 pt-3 lg:pt-4 space-y-1.5 lg:space-y-2">
+                    <div className="space-y-1 pb-1">
                       {calculationResult.breakdown
                         .filter(({ barrels }) => barrels > 0)
                         .map(({ drink, barrels, subtotal, description }) => (
                           <div
                             key={drink}
-                            className="flex justify-between items-center text-xs text-[#F0F4F8]/75"
+                            className="flex justify-between items-center text-[11px] sm:text-xs text-[#F0F4F8]/75 gap-2"
                           >
-                            <span>
+                            <span className="truncate">
                               {DRINK_ICONS[drink]} {drink} ({barrels}x) · {description}
                             </span>
-                            <span className="font-mono-space">
+                            <span className="font-mono-space shrink-0">
                               {subtotal.toLocaleString('es-AR', {
                                 style: 'currency',
                                 currency: 'ARS',
@@ -636,11 +514,11 @@ const Calculator: React.FC = () => {
                         ))}
                     </div>
 
-                    <div className="flex justify-between items-baseline">
-                      <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60">
+                    <div className="flex justify-between items-baseline gap-2">
+                      <span className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] opacity-60">
                         Total Estimado
                       </span>
-                      <span className="font-syne font-extrabold text-4xl text-[var(--accent)]">
+                      <span className="font-syne font-extrabold text-3xl lg:text-4xl text-[var(--accent)]">
                         {calculationResult.totalPrice.toLocaleString('es-AR', {
                           style: 'currency',
                           currency: 'ARS',
@@ -650,14 +528,14 @@ const Calculator: React.FC = () => {
                     </div>
 
                     {calculationResult.isDiscountApplied && (
-                      <p className="font-mono-space text-[11px] text-[var(--accent)] tracking-wider">
+                      <p className="font-mono-space text-[10px] sm:text-[11px] text-[var(--accent)] tracking-wider">
                         ✓ DESCUENTO POR KIT APLICADO
                       </p>
                     )}
                   </div>
 
                   {needsBiggerChopera && (
-                    <div className="mt-4 border border-yellow-400/50 bg-yellow-400/10 p-3 text-xs text-yellow-200">
+                    <div className="mt-3 border border-yellow-400/50 bg-yellow-400/10 p-2.5 sm:p-3 text-xs text-yellow-200">
                       ⚠️ Para más de 30L te conviene una chopera más grande.{' '}
                       <a
                         href="https://wa.me/5493425521278?text=Hola%20👋%2C%20quiero%20consultar%20por%20mi%20pedido%20de%20barriles%20y%20chopera."
@@ -671,7 +549,7 @@ const Calculator: React.FC = () => {
                   )}
                 </>
               ) : (
-                <div className="border border-[#F0F4F8]/20 p-8 text-center font-mono-space text-xs opacity-70">
+                <div className="border border-[#F0F4F8]/20 p-6 sm:p-8 text-center font-mono-space text-xs opacity-70">
                   {isLoadingPrices
                     ? 'Cargando precios actualizados...'
                     : 'Completa los datos para ver la estimación.'}
@@ -679,12 +557,12 @@ const Calculator: React.FC = () => {
               )}
             </div>
 
-            <div className="space-y-2 pt-4">
+            <div className="space-y-2 pt-1 lg:pt-4">
               <a
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full py-4 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[var(--accent)] text-[var(--ink)] hover:opacity-90 transition-opacity"
+                className="block w-full py-3 lg:py-4 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[var(--accent)] text-[var(--ink)] hover:opacity-90 transition-opacity"
               >
                 Pedir por WhatsApp
               </a>
@@ -692,7 +570,7 @@ const Calculator: React.FC = () => {
                 href="https://www.instagram.com/pumpbarrilito/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full py-4 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+                className="block w-full py-3 lg:py-4 px-4 text-center font-mono-space font-bold text-xs uppercase tracking-[0.1em] bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
               >
                 Instagram
               </a>
@@ -700,7 +578,7 @@ const Calculator: React.FC = () => {
                 type="button"
                 onClick={handleCopyClick}
                 disabled={!orderText || isCopied}
-                className="block w-full py-3.5 px-4 text-center font-mono-space font-bold text-[11px] uppercase tracking-[0.1em] border border-[#F0F4F8]/30 text-[#F0F4F8] hover:border-[#F0F4F8]/70 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="block w-full py-2.5 lg:py-3.5 px-4 text-center font-mono-space font-bold text-[11px] uppercase tracking-[0.1em] border border-[#F0F4F8]/30 text-[#F0F4F8] hover:border-[#F0F4F8]/70 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isCopied ? 'Pedido copiado ✓' : 'Copiar resumen del pedido'}
               </button>
