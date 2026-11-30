@@ -31,7 +31,7 @@ export const PEOPLE_PER_BARREL: { [key in Drink]: { min: number; max: number } }
 
 // --- Form Options ---
 
-export const DRINK_OPTIONS: Drink[] = [Drink.BEER, Drink.FERNET, Drink.GIN];
+export const DRINK_OPTIONS: Drink[] = [Drink.BEER];
 export const DRINK_ICONS: { [key in Drink]: string } = {
     [Drink.BEER]: '🍺',
     [Drink.FERNET]: '🥃',

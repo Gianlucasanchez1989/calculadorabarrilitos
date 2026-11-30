@@ -3,23 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculadora de barriles para eventos</title>
+    <title>Calculadora de barriles | PUMP</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       :root {
-        --text: #040f43;
-        --background: #fbfbfe;
-        --primary: #0000ff;
-        --secondary: #dddbff;
-        --accent: #28aae2;
+        --bg: #F0F4F8;
+        --ink: #0A192F;
+        --accent: #00D4FF;
+        --ink-faint: rgba(10, 25, 47, 0.1);
       }
       body {
         font-family: 'Inter', sans-serif;
-        background-color: var(--background);
-        color: var(--text);
+        background-color: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .font-syne {
+        font-family: 'Syne', sans-serif;
+      }
+      .font-mono-space {
+        font-family: 'Space Mono', monospace;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--ink);
       }
     </style>
   <script type="importmap">
@@ -47,6 +57,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "tpktikhhm7");
 </script>
+<link rel="stylesheet" href="/index.css">
 </head>
   <body>
     <div id="root"></div>
@@ -68,5 +79,6 @@ document.querySelectorAll('button, a').forEach(el => {
   });
 });
 </script>
-  </body>
+  <script type="module" src="/index.tsx"></script>
+</body>
 </html>
