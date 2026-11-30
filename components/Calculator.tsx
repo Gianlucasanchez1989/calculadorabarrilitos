@@ -387,15 +387,15 @@ const Calculator: React.FC = () => {
       {/* Left Config Panel */}
       <section className="p-6 sm:p-10 lg:p-[4vw] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink)] lg:overflow-y-auto">
         <span className="font-mono-space text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-4">
-          [ SECTION 01 // EVENT PARAMS ]
+          ¡Te ayudamos con tu evento!
         </span>
         <h1 className="font-syne font-extrabold text-[63px] leading-[0.9] tracking-[-0.05em] uppercase mb-6">
           Calculadora
           <br />
           de barriles
         </h1>
-        <p className="opacity-60 max-w-md mb-8 lg:mb-12 text-sm sm:text-base">
-          Viví la experiencia perfecta con la cantidad ideal de bebida - by Pump Barrilito
+        <p className="opacity-60 max-w-none mb-8 lg:mb-12 text-sm sm:text-base">
+          Definí la cantidad de personas y te armamos un estimado aproximado
         </p>
 
         <form onSubmit={(e) => e.preventDefault()}>
