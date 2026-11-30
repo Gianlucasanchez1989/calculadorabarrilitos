@@ -336,11 +336,11 @@ const Calculator: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] w-full min-w-0 lg:h-full">
       {/* Left Config Panel */}
-      <section className="min-w-0 [container-type:inline-size] px-4 py-4 sm:p-8 lg:p-[4vw] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink)] lg:overflow-y-auto">
+      <section className="min-w-0 px-4 py-4 sm:p-8 lg:p-[4vw] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink)] lg:overflow-y-auto">
         <span className="font-mono-space text-[10px] sm:text-[11px] uppercase tracking-[0.15em] opacity-60 block mb-1.5 sm:mb-3">
           ¡Te ayudamos con tu evento!
         </span>
-        <h1 className="font-syne font-extrabold w-full max-w-full text-[clamp(1.65rem,7.8vw,2.75rem)] lg:text-[clamp(2.5rem,4.2vw,3.9375rem)] leading-[0.95] tracking-[-0.04em] uppercase mb-2 sm:mb-4">
+        <h1 className="font-syne font-extrabold w-full max-w-full text-[clamp(1.25rem,5.6vw,2.5rem)] lg:text-[clamp(2.25rem,3.6vw,3.9375rem)] leading-[0.95] tracking-[-0.04em] uppercase mb-2 sm:mb-4">
           Calculadora
           <br />
           de barriles
@@ -366,7 +366,7 @@ const Calculator: React.FC = () => {
                 onChange={handleAttendeesChange}
                 onBlur={handleAttendeesBlur}
                 onFocus={(e) => e.target.select()}
-                className={`font-syne font-extrabold text-4xl sm:text-5xl lg:text-6xl bg-transparent border-none w-24 text-right lg:w-full lg:text-left outline-none p-0 ${
+                className={`font-syne font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-normal bg-transparent border-b-2 border-[var(--ink)]/20 focus:border-[var(--ink)] lg:border-none w-24 text-right lg:w-full lg:text-left outline-none py-0.5 px-1 lg:px-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
                   attendeesError ? 'text-red-600' : 'text-[var(--ink)]'
                 }`}
                 aria-invalid={!!attendeesError}
@@ -385,7 +385,7 @@ const Calculator: React.FC = () => {
               )}
               onChange={handleSliderChange}
               aria-label="Cantidad de personas"
-              className="w-full mt-2 sm:mt-4 accent-[#00D4FF] cursor-pointer"
+              className="appearance-none w-full h-2 mt-3 sm:mt-4 bg-[var(--ink)]/15 cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-[var(--accent)] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[var(--ink)] [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-[var(--accent)] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[var(--ink)] [&::-moz-range-thumb]:rounded-none"
             />
             <div className="flex justify-between font-mono-space text-[10px] sm:text-[11px] opacity-50 mt-1 sm:mt-2">
               <span>{MIN_ATTENDEES}</span>
